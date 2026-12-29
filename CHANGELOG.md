@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+* Repository moved to the `herzoglabs` GitHub account. Links, code owner and licence line updated.
+* CI runs gitleaks as a pinned, checksum-verified binary and Dependabot updates are grouped.
+* Private vulnerability reporting is switched on, as SECURITY.md says.
+
 ## 0.1.0
 First release.
 * Integration domain is `willyweather_au`.
