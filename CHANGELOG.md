@@ -1,7 +1,11 @@
 # Changelog
 
-## 0.1.0 (pre-release)
+## 0.1.0
 First release.
+* Integration domain is `willyweather_au`.
+* README written for Home Assistant and HACS, with a clear note that the project is unofficial and unaffiliated.
+* Icon, social image and README graphic (the README graphic is an illustration with made-up values).
+* The icon ships in `brand/`, which Home Assistant 2026.3 and newer reads directly.
 * Secret-safe API client; no redirects; bounded, strictly checked responses.
 * Warnings: a failed request shows `unavailable`, never `off`; "Any warning" sensor; all of WillyWeather's warning classifications available.
 * Location chosen by suburb or postcode; home coordinates never used.
