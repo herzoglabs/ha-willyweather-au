@@ -9,6 +9,7 @@ W = "weather.example_town"
 
 
 async def _setup(hass, entry):
+    await hass.config.async_set_time_zone("Australia/Melbourne")
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -25,7 +26,8 @@ async def test_current_conditions(hass, api, mock_entry):
     assert state.state in ("sunny", "clear-night")
 
 
-async def test_daily_and_hourly_forecast_services(hass, api, mock_entry):
+async def test_daily_and_hourly_forecast_services(hass, api, mock_entry, freezer):
+    freezer.move_to("2026-12-29 00:20:00+11:00")
     await _setup(hass, mock_entry)
     daily = await hass.services.async_call(
         WEATHER_DOMAIN,
@@ -53,7 +55,8 @@ async def test_daily_and_hourly_forecast_services(hass, api, mock_entry):
     assert hours[0]["precipitation_probability"] == 30
 
 
-async def test_hourly_clear_night_when_sun_down(hass, api, mock_entry):
+async def test_hourly_clear_night_when_sun_down(hass, api, mock_entry, freezer):
+    freezer.move_to("2026-12-29 00:20:00+11:00")
     await _setup(hass, mock_entry)
     hourly = await hass.services.async_call(
         WEATHER_DOMAIN,
@@ -129,3 +132,63 @@ def test_night_flag_wins_over_computed_sun():
     assert entry_is_day({"night": False}) is True
     assert entry_is_day({}) is None
     assert entry_is_day(None) is None
+
+
+async def _hourly(hass):
+    result = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        "get_forecasts",
+        {"entity_id": W, "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    return result[W]["forecast"]
+
+
+async def test_hourly_forecast_starts_at_the_current_hour(hass, api, mock_entry, freezer):
+    """Hours already past are not returned, so cards that list from the top start now."""
+    freezer.move_to("2026-12-29 21:50:00+11:00")
+    await _setup(hass, mock_entry)
+    hours = await _hourly(hass)
+    assert hours[0]["datetime"].startswith("2026-12-29T21:00")
+    assert all(h["datetime"] >= "2026-12-29T21:00" for h in hours)
+
+
+async def test_hourly_night_uses_sunrise_not_a_distant_precis_entry(hass, api, mock_entry, freezer):
+    """At 04:00 the nearest precis entry (06:00) is a day entry, but the sun is not up."""
+    freezer.move_to("2026-12-29 00:20:00+11:00")
+    await _setup(hass, mock_entry)
+    hours = await _hourly(hass)
+    four = next(h for h in hours if "T04:00" in h["datetime"])
+    assert four["condition"] == "clear-night"
+
+
+def test_is_day_prefers_sunrise_over_the_matched_precis_flag():
+    from datetime import datetime
+
+    from custom_components.willyweather_au.parsing import get_tz
+    from custom_components.willyweather_au.weather import _is_day
+
+    tz = get_tz("Australia/Melbourne")
+    data = {
+        "forecasts": {
+            "sunrisesunset": {
+                "days": [
+                    {
+                        "entries": [
+                            {
+                                "riseDateTime": "2026-12-29 06:00:00",
+                                "setDateTime": "2026-12-29 20:00:00",
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    }
+    four_am = datetime(2026, 12, 29, 4, 0, tzinfo=tz)
+    # the nearest precis entry says "day", but the sun is not up yet
+    assert _is_day(data, {"night": False}, four_am, tz) is False
+    # with no sunrise data the API's flag is used
+    assert _is_day({}, {"night": True}, four_am, tz) is False
+    assert _is_day({}, {"night": False}, four_am, tz) is True

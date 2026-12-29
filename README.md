@@ -136,8 +136,45 @@ To watch another location, add the integration again. Each location can use the 
 | Extended forecast text | Off | One extra request for each forecast update. |
 | Per-day forecast sensors | 0 days | Choose 0 to 7 days and which sensors. |
 
-With the defaults the estimate is about 6,500 requests a month, or about AUD $1.30. Polling every minute costs
-far more, so check the estimate on the options screen before you save.
+With the defaults the estimate is about 6,500 requests a month, or about AUD $1.30. The options screen shows a
+live estimate for your own settings before you save, so you can try values and watch the number change.
+
+### Slowing down overnight
+
+Nobody looks at the weather at 3 am, so by default the integration polls observations and forecasts **three
+times slower** between 21:00 and 07:00. Observations every 10 minutes become every 30 minutes, and forecasts every
+hour become every 3 hours. That saves about a quarter of the observation and forecast requests.
+
+Warnings are never slowed down. A fire or storm warning can be issued at any hour, and a warning sensor should
+not be the thing that is late. You can turn the slow-down off, or change the start and end hours, in the options.
+
+### Keeping the cost down
+
+Warnings are the biggest part of the default bill, because they are checked every 15 minutes, all day and night.
+Observations come next. Forecasts barely register, since they change slowly. So the most useful savings come from
+the warnings and observation intervals.
+
+These figures use the overnight slow-down and WillyWeather's published price of about AUD $0.20 per 1,000
+requests, over a 30 day month. Your own estimate on the options screen is the number to trust.
+
+| Setup | Observations | Forecasts | Warnings | Requests a month | About |
+|---|---|---|---|---|---|
+| Default | 10 min | 1 hour | 15 min | 6,500 | $1.30 |
+| Balanced | 15 min | 2 hours | 15 min | 5,200 | $1.04 |
+| Economy | 30 min | 3 hours | 30 min | 2,650 | $0.53 |
+| Minimal | 1 hour | 6 hours | 1 hour | 1,300 | $0.27 |
+| Economy, no warning sensors | 30 min | 3 hours | off | 1,200 | $0.24 |
+
+Other ways to spend less:
+
+- Leave the optional extras off unless you use them. Extended forecast text adds a request to every forecast
+  update, and tides, UV and swell add data to the forecast request.
+- Add only the locations you need. Each location is polled separately, so two locations cost about twice as much.
+- If you only want a daily forecast on a dashboard, a forecast interval of 3 to 6 hours is plenty.
+- If you rely on warnings for something important, keep the warnings interval short and save elsewhere.
+
+Going the other way costs a lot more. Polling everything every minute is about 130,000 requests a month, or
+roughly AUD $26 for one location.
 
 ## Entity names
 

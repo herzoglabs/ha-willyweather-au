@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, tzinfo
 from typing import Any
 
 from homeassistant.components.weather import (
@@ -61,6 +61,19 @@ def _flip_for_night(condition: str | None, daytime: bool | None) -> str | None:
     if condition == ATTR_CONDITION_SUNNY and daytime is False:
         return ATTR_CONDITION_CLEAR_NIGHT
     return condition
+
+
+def _is_day(
+    data: dict[str, Any], precis_entry: dict[str, Any] | None, when: datetime, tz: tzinfo
+) -> bool | None:
+    """Day or night at ``when``.
+
+    The location's sunrise and sunset are exact for the hour in question. The
+    API's ``night`` flag belongs to whichever precis entry is nearest, which can
+    be hours away, so it is only the fallback.
+    """
+    daytime = is_daytime(data, when, tz)
+    return entry_is_day(precis_entry) if daytime is None else daytime
 
 
 class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
@@ -140,10 +153,7 @@ class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
         if entry is None:
             entry = first_entry(data, "weather")
         condition = condition_for(entry)
-        daytime = entry_is_day(entry)
-        if daytime is None:
-            daytime = is_daytime(data, now, tz)
-        return _flip_for_night(condition, daytime)
+        return _flip_for_night(condition, _is_day(data, entry, now, tz))
 
     @property
     def native_temperature(self) -> float | None:
@@ -255,11 +265,14 @@ class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
         rain = TimeSeries(data, "rainfallprobability", tz)
         uv = TimeSeries(data, "uv", tz) if self._options(CONF_INCLUDE_UV) else None
 
+        # Start from the current hour: the API's first day begins at midnight, and
+        # cards that show the list from the top would otherwise start in the past.
+        this_hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
         out: list[Forecast] = []
         for day in forecast_days(data, "temperature"):
             for entry in day.get("entries") or []:
                 when = parse_local(entry.get("dateTime"), tz)
-                if not when:
+                if not when or when < this_hour:
                     continue
                 item: Forecast = {
                     "datetime": when.isoformat(),
@@ -268,10 +281,7 @@ class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
                 match = precis.nearest(when, MATCH_WINDOW)
                 condition = condition_for(match)
                 if condition:
-                    daytime = entry_is_day(match)
-                    if daytime is None:
-                        daytime = is_daytime(data, when, tz)
-                    item["condition"] = _flip_for_night(condition, daytime)
+                    item["condition"] = _flip_for_night(condition, _is_day(data, match, when, tz))
                 if wind and (w := wind.nearest(when, 1800)):
                     item["wind_speed"] = w.get("speed")
                     item["wind_bearing"] = w.get("direction")
