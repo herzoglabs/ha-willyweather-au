@@ -80,14 +80,52 @@ instead of showing something that may be wrong.
 
 ## Getting an API key
 
-The API is a paid service from WillyWeather, at about AUD $0.20 per 1,000 requests at the time of writing. Check
-their site for current pricing and terms.
+The API is a paid service from WillyWeather. When you create or edit a key, WillyWeather's page shows the cost per
+request as you tick options. It was about AUD $0.13 to $0.20 per 1,000 requests at the time of writing, depending on
+what you enable, and the page also noted that the first 5,000 requests are free. Check their site for current
+pricing and for how the free allowance is counted.
 
 1. Register at [WillyWeather's API page](https://www.willyweather.com.au/info/api.html) and create a key.
-2. Enable at least **Single Location** (search and weather), **Weather** (observations and forecasts) and
-   **Warnings**.
-3. Optional: **Tides**, **Swell**, **UV** and **Wind** forecasts, and **Region Precis** (the extended forecast
-   text). If your key lacks an optional permission, the integration logs one warning and carries on without it.
+2. Tick the options in the checklist below, then click **Update**.
+3. Copy the key. You paste it into Home Assistant during setup.
+
+### Key options checklist
+
+These are the boxes on WillyWeather's key page. The ticked ones are what the integration needs for its default
+setup.
+
+**Number of locations**
+
+- [x] **Single Location** is enough for one location. Choose **Ten Locations** if you want to add more than one.
+
+**Weather**
+
+- [x] **Observational** for the current conditions sensors.
+- [ ] Summaries (not used).
+- [ ] **Region Precis**, only if you turn on the extended forecast text option.
+- [x] **Forecasts**, with these sub-items ticked:
+  - [x] Weather
+  - [x] Precis
+  - [x] Temperature
+  - [x] Rainfall
+  - [x] Rainfall Probability
+  - [x] Sun
+  - [x] Moon Phases
+  - [x] Wind (used by default for wind in the forecast)
+  - [ ] **UV**, only if you turn on the UV option.
+  - [ ] **Tides**, only if you turn on the tide option.
+  - [ ] **Swell**, **Swell-Height** and **Swell-Period**, only if you turn on the swell option.
+- [ ] Forecast Graphs, Observational Graphs, Weather Station and Maps (not used).
+
+**Other**
+
+- [x] **Warnings** for the warning sensors.
+- Search and Info are always on, and the integration needs both.
+
+If a box is missing for something you switch on later, the integration logs one warning naming what it could not
+get, and carries on without it. Tick the box on WillyWeather's page, then reload the integration (or restart Home Assistant) so it checks again.
+
+Ticking fewer boxes also lowers the cost per request on WillyWeather's page.
 
 Your key is stored only in your Home Assistant configuration. It is never written to the logs or to the
 diagnostics download.
@@ -136,7 +174,7 @@ To watch another location, add the integration again. Each location can use the 
 | Extended forecast text | Off | One extra request for each forecast update. |
 | Per-day forecast sensors | 0 days | Choose 0 to 7 days and which sensors. |
 
-With the defaults the estimate is about 6,500 requests a month, or about AUD $1.30. The options screen shows a
+With the defaults the estimate is about 6,500 requests a month, or about AUD $1.30 at the top rate of $0.20 per 1,000. The options screen shows a
 live estimate for your own settings before you save, so you can try values and watch the number change.
 
 ### Slowing down overnight
@@ -155,7 +193,7 @@ Observations come next. Forecasts barely register, since they change slowly. So 
 the warnings and observation intervals.
 
 These figures use the overnight slow-down and WillyWeather's published price of about AUD $0.20 per 1,000
-requests, over a 30 day month. Your own estimate on the options screen is the number to trust.
+requests, over a 30 day month. The options screen uses the same top rate, so your real bill can be lower, especially if WillyWeather's free allowance applies to you. Your own estimate on the options screen is the number to compare against.
 
 | Setup | Observations | Forecasts | Warnings | Requests a month | About |
 |---|---|---|---|---|---|
