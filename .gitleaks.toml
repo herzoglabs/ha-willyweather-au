@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures use an obviously fake key"
+paths = ['''tests/''']
+regexes = ['''FAKE-TEST-KEY-not-real''']

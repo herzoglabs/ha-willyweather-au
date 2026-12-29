@@ -1,0 +1,26 @@
+name: Bug
+description: Something is not working
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your API key.** Use the Home Assistant diagnostics download
+        (Settings > Devices & services > WillyWeather > ⋮ > Download diagnostics); it is redacted.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Home Assistant and integration versions
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines and diagnostics
+      description: Check for anything resembling a key or URL before posting.

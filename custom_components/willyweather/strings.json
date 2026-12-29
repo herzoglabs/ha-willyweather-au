@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WillyWeather",
+        "description": "Enter your own WillyWeather API key (get one at {api_url}) and a suburb or postcode to search for, e.g. \"Example Town\" or \"3000\".",
+        "data": {
+          "api_key": "API key",
+          "query": "Suburb or postcode"
+        }
+      },
+      "location": {
+        "title": "Choose location",
+        "description": "Pick the location to use.",
+        "data": {
+          "location_id": "Location"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The API key for {location} was rejected. Enter a valid key.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key is wrong or not enabled. Check the key and your WillyWeather billing.",
+      "access_denied": "This API key is not enabled for location search. Enable it in your WillyWeather API settings.",
+      "cannot_connect": "Could not reach WillyWeather.",
+      "rate_limited": "WillyWeather rate limit reached; try again later.",
+      "no_results": "No locations found. Try a different suburb or postcode.",
+      "unknown": "Unexpected error. Check the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This location is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WillyWeather options",
+        "description": "Shorter intervals use more of your paid API quota. With your saved settings the estimate is {estimate}. Intervals can be anywhere from 1 minute to 1440 minutes (once a day). Warnings are never slowed overnight.",
+        "data": {
+          "observation_interval": "Observation update interval",
+          "forecast_interval": "Forecast update interval",
+          "quiet_hours": "Slow down observations and forecasts overnight",
+          "quiet_start": "Quiet hours start (hour, 0-23)",
+          "quiet_end": "Quiet hours end (hour, 0-23)",
+          "include_warnings": "Warning sensors",
+          "warnings_interval": "Warnings update interval",
+          "warning_types": "Warning types to create sensors for",
+          "include_wind": "Wind forecast",
+          "include_uv": "UV forecast and sensors",
+          "include_tides": "Tide forecast and sensors",
+          "include_swell": "Swell forecast and sensors",
+          "include_region_precis": "Extended forecast text (needs Region Precis on your key; one extra request per forecast update)",
+          "forecast_sensor_days": "Number of days of per-day forecast sensors (0 = none)",
+          "forecast_sensors": "Per-day forecast sensors to create"
+        }
+      }
+    }
+  }
+}

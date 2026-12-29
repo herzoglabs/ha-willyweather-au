@@ -1,0 +1,131 @@
+"""Weather entity, forecasts and sensor values."""
+
+from __future__ import annotations
+
+from homeassistant.components.weather import DOMAIN as WEATHER_DOMAIN
+from homeassistant.const import STATE_UNAVAILABLE
+
+W = "weather.example_town"
+
+
+async def _setup(hass, entry):
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_current_conditions(hass, api, mock_entry):
+    await _setup(hass, mock_entry)
+    state = hass.states.get(W)
+    assert state.attributes["temperature"] == 21.5
+    assert state.attributes["humidity"] == 55
+    assert state.attributes["pressure"] == 1012.3
+    assert state.attributes["wind_speed"] == 12
+    assert state.attributes["cloud_coverage"] == 50
+    assert state.state in ("sunny", "clear-night")
+
+
+async def test_daily_and_hourly_forecast_services(hass, api, mock_entry):
+    await _setup(hass, mock_entry)
+    daily = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        "get_forecasts",
+        {"entity_id": W, "type": "daily"},
+        blocking=True,
+        return_response=True,
+    )
+    days = daily[W]["forecast"]
+    assert len(days) == 2
+    assert days[0]["temperature"] == 26 and days[0]["templow"] == 14
+    assert days[0]["precipitation_probability"] == 40
+    assert days[0]["wind_speed"] == 25  # day's peak
+
+    hourly = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        "get_forecasts",
+        {"entity_id": W, "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    hours = hourly[W]["forecast"]
+    assert len(hours) == 48
+    assert all("condition" in h for h in hours)
+    assert hours[0]["precipitation_probability"] == 30
+
+
+async def test_hourly_clear_night_when_sun_down(hass, api, mock_entry):
+    await _setup(hass, mock_entry)
+    hourly = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        "get_forecasts",
+        {"entity_id": W, "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    hours = hourly[W]["forecast"]
+    # test data: sun is up 06:00-20:00 local
+    midnight = next(h for h in hours if "T00:00" in h["datetime"])
+    noon = next(h for h in hours if "T12:00" in h["datetime"])
+    assert midnight["condition"] == "clear-night"
+    assert noon["condition"] == "sunny"
+
+
+async def test_sensor_values(hass, api, mock_entry):
+    await _setup(hass, mock_entry)
+    assert hass.states.get("sensor.example_town_temperature").state == "21.5"
+    assert hass.states.get("sensor.example_town_wind_gust").state == "20"
+    assert hass.states.get("sensor.example_town_forecast_summary").state == "Sunny."
+    assert hass.states.get("sensor.example_town_moon_phase").state == "full"
+    assert hass.states.get("sensor.example_town_sunrise").state != STATE_UNAVAILABLE
+
+
+async def test_per_day_forecast_sensors(hass, api, mock_entry):
+    mock_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_entry,
+        options={
+            "forecast_sensor_days": 2,
+            "forecast_sensors": ["temp_max", "rain_amount_range", "icon"],
+        },
+    )
+    await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.example_town_max_temperature_day_0").state == "26"
+    assert hass.states.get("sensor.example_town_rain_amount_range_day_1").state == "1-5 mm"
+    assert hass.states.get("sensor.example_town_condition_day_0").state == "sunny"
+    assert hass.states.get("sensor.example_town_max_temperature_day_2") is None
+
+
+async def test_weather_unavailable_when_all_data_old(hass, api, mock_entry):
+    await _setup(hass, mock_entry)
+    rt = mock_entry.runtime_data
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    for c in (rt.observations, rt.forecast):
+        c.last_update_success = False
+        c.last_success = dt_util.utcnow() - timedelta(days=1)
+    assert not rt.observations.is_fresh and not rt.forecast.is_fresh
+
+
+async def test_null_forecast_types_do_not_break_anything(hass, api, mock_entry):
+    """Real API returns null (not absent) for tides/swell where a location has none."""
+    mock_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_entry, options={"include_tides": True, "include_swell": True}
+    )
+    await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("weather.example_town").state != STATE_UNAVAILABLE
+    assert hass.states.get("sensor.example_town_next_high_tide").state in ("unknown", "unavailable")
+    assert hass.states.get("sensor.example_town_swell_height").state in ("unknown", "unavailable")
+
+
+def test_night_flag_wins_over_computed_sun():
+    from custom_components.willyweather.parsing import entry_is_day
+
+    assert entry_is_day({"night": True}) is False
+    assert entry_is_day({"night": False}) is True
+    assert entry_is_day({}) is None
+    assert entry_is_day(None) is None

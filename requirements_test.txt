@@ -1,0 +1,5 @@
+pytest-homeassistant-custom-component
+ruff
+mypy
+bandit
+pip-audit
