@@ -48,8 +48,8 @@ control how often it asks WillyWeather, because the API is paid by the request.
   **hourly** forecasts through `weather.get_forecasts`. Icons switch between day and night using the location's own sunrise and sunset.
 - **Observation sensors:** temperature, apparent temperature, humidity, dew point, pressure, wind speed, gust,
   bearing and direction, cloud cover, rain (last hour, today, since 9 am) and Delta-T.
-- **Forecast sensors:** summary, sunrise and sunset, moon phase, moonrise and moonset. Tide, UV, swell and extended
-  forecast text are optional.
+- **Forecast sensors:** summary, sunrise and sunset, moon phase, moonrise and moonset, plus UV (on by default). Tide,
+  swell and extended forecast text are optional.
 - **Per-day forecast sensors (optional)** for dashboard cards that read individual sensors: icon, summary,
   minimum and maximum, and rain chance and range.
 - **Warning binary sensors.** One "Any warning" sensor, plus one for each WillyWeather warning type you choose
@@ -112,7 +112,7 @@ setup.
   - [x] Sun
   - [x] Moon Phases
   - [x] Wind (used by default for wind in the forecast)
-  - [ ] **UV**, only if you turn on the UV option.
+  - [x] **UV** (on by default, because UV matters in Australia). Turn the option off if you don't want it.
   - [ ] **Tides**, only if you turn on the tide option.
   - [ ] **Swell**, **Swell-Height** and **Swell-Period**, only if you turn on the swell option.
 - [ ] Forecast Graphs, Observational Graphs, Weather Station and Maps (not used).
@@ -169,8 +169,8 @@ To watch another location, add the integration again. Each location can use the 
 | Forecast interval | 60 min | 1 to 1440 min. |
 | Warnings interval | 15 min | 1 to 1440 min. Never slowed overnight. |
 | Slow down overnight | On, 21:00 to 07:00 | Observations and forecasts poll three times slower in this window. |
-| Warning sensors and types | On, 14 common types | "Any warning" is created whenever warning sensors are on. |
-| Wind, UV, tides, swell | Wind on, the others off | Each one needs the matching permission on your key. |
+| Warning sensors and types | On, 11 common types | "Any warning" is created whenever warning sensors are on. |
+| Wind, UV, tides, swell | Wind and UV on, the others off | Each one needs the matching permission on your key. |
 | Extended forecast text | Off | One extra request for each forecast update. |
 | Per-day forecast sensors | 0 days | Choose 0 to 7 days and which sensors. |
 

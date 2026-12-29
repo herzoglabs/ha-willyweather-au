@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+* UV forecast and sensors are now on by default. Your key needs the UV forecast box ticked, or the integration logs one warning and carries on without it.
+* Cyclone / hurricane, tsunami and tornado warning sensors are no longer created by default. You can still turn them on in the options.
+* Existing installs keep the options they already saved.
+
 ## 0.1.4
 * New twice daily forecast: a daytime and a night period for each day, split at your suburb's sunrise and sunset. It uses the data already fetched, so it adds no API requests.
 

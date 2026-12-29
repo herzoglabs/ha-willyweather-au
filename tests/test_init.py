@@ -174,3 +174,10 @@ async def test_403_on_optional_forecast_types_is_treated_as_not_enabled(
     await hass.async_block_till_done()
     assert mock_entry.state is ConfigEntryState.LOADED
     assert mock_entry.runtime_data.forecast.denied_types == {"tides"}
+
+
+def test_defaults_uv_on_and_rare_warnings_off():
+    from custom_components.willyweather_au.const import DEFAULT_OPTIONAL, DEFAULT_WARNING_TYPES
+
+    assert DEFAULT_OPTIONAL["include_uv"] is True
+    assert not {"tornado", "tsunami", "hurricane"} & set(DEFAULT_WARNING_TYPES)

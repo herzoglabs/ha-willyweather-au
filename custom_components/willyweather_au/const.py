@@ -74,7 +74,7 @@ OPTIONAL_FORECAST_TYPES: Final = {
 }
 DEFAULT_OPTIONAL: Final = {
     CONF_INCLUDE_WIND: True,
-    CONF_INCLUDE_UV: False,
+    CONF_INCLUDE_UV: True,
     CONF_INCLUDE_TIDES: False,
     CONF_INCLUDE_SWELL: False,
 }
@@ -123,11 +123,8 @@ DEFAULT_WARNING_TYPES: Final = [
     "frost",
     "cold_rain",
     "snow",
-    "hurricane",
-    "tsunami",
     "fog",
     "dust_smoke_pollution",
-    "tornado",
     "cold",
 ]
 
