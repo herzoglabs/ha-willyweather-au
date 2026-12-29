@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.8
+* Removed the code that converted entries from another WillyWeather integration. It could never run under this integration's own domain.
+
 ## 0.1.7
 * UV index and UV alert no longer show "Unknown" after dark. WillyWeather only lists UV for daylight hours, so once the sun is down they show 0 and Low.
 * Sensors for data your API key is not allowed to request (for example UV without the UV box ticked) now show "Unavailable" instead of "Unknown", so the two cases can be told apart.

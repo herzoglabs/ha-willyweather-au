@@ -11,5 +11,5 @@
   "loggers": ["custom_components.willyweather_au"],
   "quality_scale": "bronze",
   "requirements": [],
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

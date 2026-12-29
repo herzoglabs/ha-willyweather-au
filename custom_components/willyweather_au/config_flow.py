@@ -101,7 +101,7 @@ def _error_key(err: WillyWeatherError) -> str:
 class WillyWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle setup of a WillyWeather location."""
 
-    VERSION = 2
+    VERSION = 2  # entries are already stored at version 2; do not lower this
 
     def __init__(self) -> None:
         self._api_key = ""

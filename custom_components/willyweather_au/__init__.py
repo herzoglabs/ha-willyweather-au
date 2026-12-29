@@ -9,7 +9,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import WillyWeatherAuthError, WillyWeatherClient
-from .const import CONF_INCLUDE_WARNINGS, CONF_LOCATION_ID, CONF_LOCATION_NAME
+from .const import CONF_INCLUDE_WARNINGS
 from .coordinator import (
     ForecastCoordinator,
     ObservationCoordinator,
@@ -52,30 +52,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: WillyWeatherConfigEntry)
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _prune_stale_entities(hass, entry)
-    return True
-
-
-async def async_migrate_entry(hass: HomeAssistant, entry: WillyWeatherConfigEntry) -> bool:
-    """Convert version-1 entries from another WillyWeather integration.
-
-    Those stored ``station_id``/``station_name``. WillyWeather station IDs are
-    location IDs, so they carry over. Entity unique IDs differ, so entities are
-    recreated under standard Home Assistant names.
-    """
-    if entry.version > 2:
-        return False
-    if entry.version == 1:
-        data = dict(entry.data)
-        try:
-            location_id = int(data.pop("station_id"))
-        except (KeyError, TypeError, ValueError):
-            _LOGGER.error("Cannot migrate: configuration has no usable station ID")
-            return False
-        data[CONF_LOCATION_ID] = location_id
-        data[CONF_LOCATION_NAME] = data.pop("station_name", f"Location {location_id}")
-        hass.config_entries.async_update_entry(
-            entry, data=data, unique_id=str(location_id), version=2
-        )
     return True
 
 

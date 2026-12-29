@@ -7,7 +7,6 @@ from datetime import timedelta
 import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.willyweather_au.const import DOMAIN
 from custom_components.willyweather_au.coordinator import in_quiet_hours
@@ -40,20 +39,6 @@ async def test_bad_key_starts_reauth(hass, aioclient_mock, mock_entry):
     assert any(
         f["context"]["source"] == "reauth" for f in hass.config_entries.flow.async_progress()
     )
-
-
-async def test_migrates_version_1_entries(hass, api):
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        version=1,
-        unique_id="willyweather_au_4950",
-        data={"api_key": API_KEY, "station_id": "4950", "station_name": "Example Town"},
-    )
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.version == 2
-    assert entry.data["location_id"] == 4950 and "station_id" not in entry.data
-    assert entry.unique_id == "4950"
 
 
 async def _submit_options(hass, entry, **changes):
