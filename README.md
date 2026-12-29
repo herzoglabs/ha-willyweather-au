@@ -8,8 +8,8 @@
 individual sensors and weather warnings from WillyWeather, using your own API key.</p>
 
 <p align="center">
-  <a href="https://github.com/michh88/ha-willyweather-au/actions/workflows/ci.yml"><img src="https://github.com/michh88/ha-willyweather-au/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/michh88/ha-willyweather-au/releases/latest"><img src="https://img.shields.io/github/v/release/michh88/ha-willyweather-au" alt="Latest release"></a>
+  <a href="https://github.com/herzoglabs/ha-willyweather-au/actions/workflows/ci.yml"><img src="https://github.com/herzoglabs/ha-willyweather-au/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/herzoglabs/ha-willyweather-au/releases/latest"><img src="https://img.shields.io/github/v/release/herzoglabs/ha-willyweather-au" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue.svg" alt="Licence: MIT"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS: Custom repository"></a>
 </p>
@@ -18,7 +18,7 @@ individual sensors and weather warnings from WillyWeather, using your own API ke
 > author has no connection with WillyWeather. WillyWeather and its name, data and API belong to their owners.
 > This project is only a connector: it sends requests to the WillyWeather API with **your** API key, under
 > **your** WillyWeather account and terms, and passes the answers to Home Assistant. Problems with the data or
-> your account are for WillyWeather. Problems with the integration go [here](https://github.com/michh88/ha-willyweather-au/issues/new/choose).
+> your account are for WillyWeather. Problems with the integration go [here](https://github.com/herzoglabs/ha-willyweather-au/issues/new/choose).
 
 This integration connects Home Assistant to the [WillyWeather API](https://www.willyweather.com.au/api/docs/index.html).
 It gives you a standard weather entity, so the built-in weather cards and community weather cards work with it,
@@ -96,18 +96,18 @@ diagnostics download.
 
 ### HACS
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michh88&repository=ha-willyweather-au&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=herzoglabs&repository=ha-willyweather-au&category=integration)
 
 Use the badge above, or add it by hand as a custom repository:
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
-2. Add `https://github.com/michh88/ha-willyweather-au` with the type **Integration**.
+2. Add `https://github.com/herzoglabs/ha-willyweather-au` with the type **Integration**.
 3. Find **WillyWeather** in HACS and download it.
 4. Restart Home Assistant.
 
 ### Manual
 
-1. Download the [latest release](https://github.com/michh88/ha-willyweather-au/releases/latest).
+1. Download the [latest release](https://github.com/herzoglabs/ha-willyweather-au/releases/latest).
 2. Copy the `custom_components/willyweather_au` folder into your Home Assistant `config/custom_components/` folder.
 3. Restart Home Assistant.
 
