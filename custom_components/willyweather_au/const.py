@@ -92,7 +92,7 @@ WARNING_TYPES: Final = {
     "farming": ("Farming", "mdi:barley"),
     "fire": ("Fire", "mdi:fire-alert"),
     "flood": ("Flood", "mdi:water-alert"),
-    "fog": ("Fog", "mdi:fog"),
+    "fog": ("Fog", "mdi:weather-fog"),
     "frost": ("Frost", "mdi:snowflake-alert"),
     "fruit_disease": ("Fruit disease", "mdi:fruit-cherries"),
     "general": ("General", "mdi:alert-circle"),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+* Warning sensors show "Active" and "None" instead of "Unsafe" and "Safe".
+* Fixed the missing icon on the fog warning sensor.
+* Wind speed and gust show whole km/h, and pressure shows one decimal place.
+
 ## 0.1.1
 * Repository moved to the `herzoglabs` GitHub account. Links, code owner and licence line updated.
 * CI runs gitleaks as a pinned, checksum-verified binary and Dependabot updates are grouped.

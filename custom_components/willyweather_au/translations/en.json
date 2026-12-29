@@ -61,5 +61,15 @@
         }
       }
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "warning": {
+        "state": {
+          "on": "Active",
+          "off": "None"
+        }
+      }
+    }
   }
 }

@@ -182,6 +182,7 @@ OBSERVATION_SENSORS: tuple[WillyWeatherSensorDescription, ...] = (
     ),
     WillyWeatherSensorDescription(
         key="pressure",
+        suggested_display_precision=1,
         name="Pressure",
         source="observations",
         device_class=SensorDeviceClass.PRESSURE,
@@ -191,6 +192,7 @@ OBSERVATION_SENSORS: tuple[WillyWeatherSensorDescription, ...] = (
     ),
     WillyWeatherSensorDescription(
         key="wind_speed",
+        suggested_display_precision=0,
         name="Wind speed",
         source="observations",
         device_class=SensorDeviceClass.WIND_SPEED,
@@ -200,6 +202,7 @@ OBSERVATION_SENSORS: tuple[WillyWeatherSensorDescription, ...] = (
     ),
     WillyWeatherSensorDescription(
         key="wind_gust",
+        suggested_display_precision=0,
         name="Wind gust",
         source="observations",
         device_class=SensorDeviceClass.WIND_SPEED,
