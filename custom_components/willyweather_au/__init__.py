@@ -52,7 +52,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: WillyWeatherConfigEntry)
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _prune_stale_entities(hass, entry)
-    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
 
@@ -83,10 +82,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: WillyWeatherConfigEntr
 async def async_unload_entry(hass: HomeAssistant, entry: WillyWeatherConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
-
-async def _async_options_updated(hass: HomeAssistant, entry: WillyWeatherConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 def _prune_stale_entities(hass: HomeAssistant, entry: WillyWeatherConfigEntry) -> None:

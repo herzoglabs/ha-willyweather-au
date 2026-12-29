@@ -56,6 +56,32 @@ async def test_migrates_version_1_entries(hass, api):
     assert entry.unique_id == "4950"
 
 
+async def _submit_options(hass, entry, **changes):
+    """Submit the options form the way the UI does, on an entry that is set up."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    values = {
+        k.schema: k.default()
+        for k in result["data_schema"].schema
+        if hasattr(k, "default") and callable(k.default)
+    }
+    values.update(changes)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], values)
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_saving_options_on_a_running_entry_works(hass, api, mock_entry):
+    """Regression: an extra update listener made OptionsFlowWithReload raise on submit."""
+    from homeassistant.data_entry_flow import FlowResultType
+
+    mock_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    result = await _submit_options(hass, mock_entry, forecast_interval=120, include_uv=True)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_entry.options["forecast_interval"] == 120
+
+
 async def test_disabling_options_removes_entities(hass, api, mock_entry):
     mock_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(
@@ -65,8 +91,7 @@ async def test_disabling_options_removes_entities(hass, api, mock_entry):
     await hass.async_block_till_done()
     reg = er.async_get(hass)
     assert reg.async_get_entity_id("sensor", DOMAIN, f"{LOCATION_ID}_next_high_tide")
-    hass.config_entries.async_update_entry(mock_entry, options={"include_warnings": False})
-    await hass.async_block_till_done()
+    await _submit_options(hass, mock_entry, include_warnings=False, include_tides=False)
     assert not reg.async_get_entity_id("sensor", DOMAIN, f"{LOCATION_ID}_next_high_tide")
     assert not reg.async_get_entity_id("binary_sensor", DOMAIN, f"{LOCATION_ID}_storm_warning")
 

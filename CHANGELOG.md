@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6
+* Fixed: saving the options form failed with "Unknown error occurred" on a running integration. The integration reloaded itself on an options change and so did Home Assistant's options flow, and Home Assistant rejects that combination. Only Home Assistant's reload is used now. There is a test that saves options on a running entry.
+
 ## 0.1.5
 * UV forecast and sensors are now on by default. Your key needs the UV forecast box ticked, or the integration logs one warning and carries on without it.
 * Cyclone / hurricane, tsunami and tornado warning sensors are no longer created by default. You can still turn them on in the options.
