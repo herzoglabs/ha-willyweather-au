@@ -29,7 +29,7 @@ The WillyWeather API is a paid service (about AUD $0.20 per 1000 requests).
 ## Installation
 **HACS (custom repository):** HACS > ⋮ > Custom repositories > add this repository URL, category *Integration* >
 install **WillyWeather** > restart Home Assistant.
-**Manual:** copy `custom_components/willyweather` into your Home Assistant `config/custom_components/` and restart.
+**Manual:** copy `custom_components/willyweather_au` into your Home Assistant `config/custom_components/` and restart.
 
 Requires Home Assistant **2025.8** or newer.
 

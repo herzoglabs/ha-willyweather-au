@@ -1,4 +1,4 @@
-from custom_components.willyweather.estimate import describe, monthly_requests
+from custom_components.willyweather_au.estimate import describe, monthly_requests
 
 
 def test_default_estimate_is_reasonable():

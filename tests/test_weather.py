@@ -123,7 +123,7 @@ async def test_null_forecast_types_do_not_break_anything(hass, api, mock_entry):
 
 
 def test_night_flag_wins_over_computed_sun():
-    from custom_components.willyweather.parsing import entry_is_day
+    from custom_components.willyweather_au.parsing import entry_is_day
 
     assert entry_is_day({"night": True}) is False
     assert entry_is_day({"night": False}) is True

@@ -28,7 +28,7 @@ jobs:
       - run: .venv/bin/bandit -q -r custom_components -c pyproject.toml
       - run: .venv/bin/pytest -q
       - name: Integration must ship no third-party runtime dependencies
-        run: jq -e '.requirements == []' custom_components/willyweather/manifest.json
+        run: jq -e '.requirements == []' custom_components/willyweather_au/manifest.json
       - name: Audit test tooling (informational; not shipped to users)
         continue-on-error: true
         run: .venv/bin/pip-audit --skip-editable

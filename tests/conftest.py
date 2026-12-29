@@ -9,7 +9,7 @@ import pytest
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.willyweather.const import (
+from custom_components.willyweather_au.const import (
     API_BASE_URL,
     CONF_LOCATION_ID,
     CONF_LOCATION_NAME,

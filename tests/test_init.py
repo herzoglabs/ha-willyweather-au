@@ -9,8 +9,8 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.willyweather.const import DOMAIN
-from custom_components.willyweather.coordinator import in_quiet_hours
+from custom_components.willyweather_au.const import DOMAIN
+from custom_components.willyweather_au.coordinator import in_quiet_hours
 
 from .conftest import API_KEY, BASE, LOCATION_ID, _weather_response
 
@@ -46,7 +46,7 @@ async def test_migrates_version_1_entries(hass, api):
     entry = MockConfigEntry(
         domain=DOMAIN,
         version=1,
-        unique_id="willyweather_4950",
+        unique_id="willyweather_au_4950",
         data={"api_key": API_KEY, "station_id": "4950", "station_name": "Example Town"},
     )
     entry.add_to_hass(hass)
@@ -102,7 +102,7 @@ async def test_denied_optional_forecast_types_fall_back_once(hass, aioclient_moc
 async def test_diagnostics_have_no_secrets(hass, api, mock_entry, hass_client):
     from homeassistant.components.diagnostics import REDACTED  # noqa: F401
 
-    from custom_components.willyweather.diagnostics import async_get_config_entry_diagnostics
+    from custom_components.willyweather_au.diagnostics import async_get_config_entry_diagnostics
 
     mock_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_entry.entry_id)

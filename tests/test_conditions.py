@@ -2,7 +2,7 @@
 
 import pytest
 
-from custom_components.willyweather.conditions import condition_from_code
+from custom_components.willyweather_au.conditions import condition_from_code
 
 
 @pytest.mark.parametrize(

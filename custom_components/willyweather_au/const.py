@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "willyweather"
+DOMAIN: Final = "willyweather_au"
 ATTRIBUTION: Final = "Weather data from WillyWeather (willyweather.com.au)"
 MANUFACTURER: Final = "WillyWeather"
 

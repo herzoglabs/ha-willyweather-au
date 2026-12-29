@@ -6,7 +6,7 @@ import aiohttp
 import pytest
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from custom_components.willyweather.api import (
+from custom_components.willyweather_au.api import (
     WillyWeatherAccessError,
     WillyWeatherAuthError,
     WillyWeatherClient,
@@ -69,7 +69,7 @@ async def test_invalid_json(aioclient_mock, client):
 
 
 async def test_oversized_response(aioclient_mock, client, monkeypatch):
-    monkeypatch.setattr("custom_components.willyweather.api.API_MAX_RESPONSE_BYTES", 10)
+    monkeypatch.setattr("custom_components.willyweather_au.api.API_MAX_RESPONSE_BYTES", 10)
     aioclient_mock.get(WARNINGS, json=[{"a": "x" * 100}])
     with pytest.raises(WillyWeatherResponseError):
         await client.async_get_warnings(LOCATION_ID)

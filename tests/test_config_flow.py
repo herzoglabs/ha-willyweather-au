@@ -6,7 +6,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_API_KEY
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.willyweather.const import (
+from custom_components.willyweather_au.const import (
     CONF_LOCATION_ID,
     CONF_LOCATION_NAME,
     CONF_QUERY,
