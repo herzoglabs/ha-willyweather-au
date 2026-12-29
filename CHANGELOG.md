@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.4
+* New twice daily forecast: a daytime and a night period for each day, split at your suburb's sunrise and sunset. It uses the data already fetched, so it adds no API requests.
+
 ## 0.1.3
 * The hourly forecast now starts at the current hour. Before, it started at midnight, so cards that list from the top showed hours that had already passed.
 * Day and night icons in the hourly forecast use the location's sunrise and sunset for that hour, so an early morning hour no longer shows a sun.

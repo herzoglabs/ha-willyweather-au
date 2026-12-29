@@ -1,4 +1,4 @@
-"""WillyWeather weather entity (daily and hourly forecasts)."""
+"""WillyWeather weather entity (daily, twice daily and hourly forecasts)."""
 
 from __future__ import annotations
 
@@ -85,7 +85,9 @@ class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_native_wind_speed_unit = UnitOfSpeed.KILOMETERS_PER_HOUR
     _attr_supported_features = (
-        WeatherEntityFeature.FORECAST_DAILY | WeatherEntityFeature.FORECAST_HOURLY
+        WeatherEntityFeature.FORECAST_DAILY
+        | WeatherEntityFeature.FORECAST_TWICE_DAILY
+        | WeatherEntityFeature.FORECAST_HOURLY
     )
 
     def __init__(self, entry: WillyWeatherConfigEntry) -> None:
@@ -291,3 +293,110 @@ class WillyWeatherWeather(WillyWeatherEntity, WeatherEntity):
                     item["uv_index"] = u["index"]
                 out.append(item)
         return out or None
+
+    async def async_forecast_twice_daily(self) -> list[Forecast] | None:
+        """A daytime and a night period for each day.
+
+        Day runs from sunrise to sunset and night from sunset to the next
+        sunrise (06:00 and 18:00 when the location has no sun data). Periods
+        that have already ended are left out. Everything comes from data the
+        forecast update already fetched.
+        """
+        data = self._fdata
+        if not data:
+            return None
+        tz = self._tz()
+        now = dt_util.now()
+        temps = TimeSeries(data, "temperature", tz)
+        precis = TimeSeries(data, "precis", tz)
+        rain = TimeSeries(data, "rainfallprobability", tz)
+        wind = TimeSeries(data, "wind", tz) if self._options(CONF_INCLUDE_WIND) else None
+        want_uv = self._options(CONF_INCLUDE_UV)
+
+        days = forecast_days(data, "weather")
+        rises: list[datetime | None] = []
+        sets: list[datetime | None] = []
+        starts: list[datetime | None] = []
+        for idx in range(len(days)):
+            entry = first_entry(data, "weather", idx)
+            midnight = parse_local(entry.get("dateTime"), tz) if entry else None
+            starts.append(midnight)
+            sun = first_entry(data, "sunrisesunset", idx) or {}
+            rise = parse_local(sun.get("riseDateTime"), tz)
+            set_ = parse_local(sun.get("setDateTime"), tz)
+            rises.append(rise or (midnight + timedelta(hours=6) if midnight else None))
+            sets.append(set_ or (midnight + timedelta(hours=18) if midnight else None))
+
+        out: list[Forecast] = []
+        for idx, midnight in enumerate(starts):
+            rise, set_ = rises[idx], sets[idx]
+            if midnight is None or rise is None or set_ is None:
+                continue
+            next_rise = rises[idx + 1] if idx + 1 < len(rises) else None
+            next_rise = next_rise or rise + timedelta(days=1)
+            day = first_entry(data, "weather", idx) or {}
+            for daytime, start, end in ((True, rise, set_), (False, set_, next_rise)):
+                if end <= now:
+                    continue  # that period is over
+                out.append(
+                    self._period_forecast(
+                        data,
+                        daytime,
+                        start,
+                        end,
+                        day,
+                        temps,
+                        precis,
+                        rain,
+                        wind,
+                        want_uv,
+                        idx,
+                    )
+                )
+        return out or None
+
+    def _period_forecast(
+        self,
+        data: dict[str, Any],
+        daytime: bool,
+        start: datetime,
+        end: datetime,
+        day: dict[str, Any],
+        temps: TimeSeries,
+        precis: TimeSeries,
+        rain: TimeSeries,
+        wind: TimeSeries | None,
+        want_uv: bool,
+        idx: int,
+    ) -> Forecast:
+        """One day or night period."""
+        item: Forecast = {"datetime": start.isoformat(), "is_daytime": daytime}
+        values = [
+            e["temperature"] for e in temps.between(start, end) if e.get("temperature") is not None
+        ]
+        if daytime:
+            high = day.get("max")
+            item["temperature"] = high if high is not None else (max(values) if values else None)
+        else:
+            low = min(values) if values else day.get("min")
+            item["temperature"] = low
+        middle = start + (end - start) / 2
+        match = precis.nearest(middle, MATCH_WINDOW)
+        condition = condition_for(match) or (condition_for(day) if daytime else None)
+        if condition:
+            item["condition"] = _flip_for_night(condition, daytime)
+        probabilities = [
+            r["probability"] for r in rain.between(start, end) if r.get("probability") is not None
+        ]
+        if probabilities:
+            item["precipitation_probability"] = max(probabilities)
+        if wind:
+            peak = peak_wind(wind.between(start, end))
+            if peak:
+                item["wind_speed"] = peak.get("speed")
+                item["wind_bearing"] = peak.get("direction")
+        if want_uv and daytime:
+            uv_day = next(iter(day_entries(data, "uv", idx)), None)
+            if uv_day and uv_day.get("index") is not None:
+                item["uv_index"] = uv_day["index"]
+        return item

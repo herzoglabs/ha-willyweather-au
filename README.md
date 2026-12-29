@@ -44,8 +44,8 @@ control how often it asks WillyWeather, because the API is paid by the request.
 
 ## Features
 
-- **Weather entity** with current conditions, plus **daily** and **hourly** forecasts through
-  `weather.get_forecasts`. Icons switch between day and night using the location's own sunrise and sunset.
+- **Weather entity** with current conditions, plus **daily**, **twice daily** (a day and a night period) and
+  **hourly** forecasts through `weather.get_forecasts`. Icons switch between day and night using the location's own sunrise and sunset.
 - **Observation sensors:** temperature, apparent temperature, humidity, dew point, pressure, wind speed, gust,
   bearing and direction, cloud cover, rain (last hour, today, since 9 am) and Delta-T.
 - **Forecast sensors:** summary, sunrise and sunset, moon phase, moonrise and moonset. Tide, UV, swell and extended

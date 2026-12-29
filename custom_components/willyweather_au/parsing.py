@@ -104,6 +104,12 @@ class TimeSeries:
     def __bool__(self) -> bool:
         return bool(self._times)
 
+    def between(self, start: datetime, end: datetime) -> list[dict[str, Any]]:
+        """Entries from ``start`` (inclusive) up to ``end`` (exclusive)."""
+        lo = bisect_left(self._times, start)
+        hi = bisect_left(self._times, end)
+        return self._entries[lo:hi]
+
     def nearest(self, when: datetime, max_seconds: float) -> dict[str, Any] | None:
         """Closest entry to ``when`` within ``max_seconds``."""
         if not self._times:

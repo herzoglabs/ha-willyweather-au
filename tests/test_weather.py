@@ -192,3 +192,47 @@ def test_is_day_prefers_sunrise_over_the_matched_precis_flag():
     # with no sunrise data the API's flag is used
     assert _is_day({}, {"night": True}, four_am, tz) is False
     assert _is_day({}, {"night": False}, four_am, tz) is True
+
+
+async def _twice_daily(hass):
+    result = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        "get_forecasts",
+        {"entity_id": W, "type": "twice_daily"},
+        blocking=True,
+        return_response=True,
+    )
+    return result[W]["forecast"]
+
+
+async def test_twice_daily_forecast_has_a_day_and_a_night_period(hass, api, mock_entry, freezer):
+    freezer.move_to("2026-12-29 00:20:00+11:00")
+    await _setup(hass, mock_entry)
+    periods = await _twice_daily(hass)
+    assert [p["is_daytime"] for p in periods] == [True, False, True, False]
+    day, night = periods[0], periods[1]
+    # test data: sun is up 06:00-20:00
+    assert day["datetime"].startswith("2026-12-29T06:00")
+    assert night["datetime"].startswith("2026-12-29T20:00")
+    assert day["temperature"] == 26  # the day's high
+    assert night["temperature"] == 15  # lowest hour between sunset and the next sunrise
+    assert day["condition"] == "sunny"
+    assert night["condition"] == "clear-night"
+    assert day["wind_speed"] == 25 and "wind_speed" not in night
+    assert day["precipitation_probability"] == 30
+
+
+async def test_twice_daily_leaves_out_periods_that_are_over(hass, api, mock_entry, freezer):
+    freezer.move_to("2026-12-29 21:50:00+11:00")  # after sunset
+    await _setup(hass, mock_entry)
+    periods = await _twice_daily(hass)
+    assert periods[0]["is_daytime"] is False
+    assert periods[0]["datetime"].startswith("2026-12-29T20:00")
+
+
+async def test_twice_daily_is_advertised(hass, api, mock_entry):
+    from homeassistant.components.weather import WeatherEntityFeature
+
+    await _setup(hass, mock_entry)
+    features = hass.states.get(W).attributes["supported_features"]
+    assert features & WeatherEntityFeature.FORECAST_TWICE_DAILY
