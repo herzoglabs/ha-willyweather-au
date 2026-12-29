@@ -236,3 +236,35 @@ async def test_twice_daily_is_advertised(hass, api, mock_entry):
     await _setup(hass, mock_entry)
     features = hass.states.get(W).attributes["supported_features"]
     assert features & WeatherEntityFeature.FORECAST_TWICE_DAILY
+
+
+async def test_uv_sensors_read_the_daytime_forecast(hass, api, mock_entry, freezer):
+    freezer.move_to("2026-12-29 12:10:00+11:00")
+    await _setup(hass, mock_entry)
+    assert hass.states.get("sensor.example_town_uv_index").state == "6"
+    assert hass.states.get("sensor.example_town_uv_alert").state == "High"
+
+
+async def test_uv_is_zero_after_dark_not_unknown(hass, api, mock_entry, freezer):
+    """WillyWeather lists UV for daylight hours only; at night UV is simply 0."""
+    freezer.move_to("2026-12-29 23:30:00+11:00")
+    await _setup(hass, mock_entry)
+    assert hass.states.get("sensor.example_town_uv_index").state == "0"
+    assert hass.states.get("sensor.example_town_uv_alert").state == "Low"
+
+
+async def test_uv_sensors_unavailable_when_the_key_lacks_uv(hass, mock_entry, aioclient_mock):
+    """A key without the UV permission gives unavailable, not a misleading unknown."""
+    from tests.conftest import BASE, LOCATION_ID, _weather_response
+    from tests.helpers import json_response
+
+    async def weather(method, url, data):
+        query = dict(url.query)
+        if "uv" in query.get("forecasts", "").split(","):
+            return json_response({"error": {"code": "invalid-request-parameters"}}, status=400)
+        return await _weather_response(method, url, data)
+
+    aioclient_mock.get(f"{BASE}/locations/{LOCATION_ID}/warnings.json", json=[])
+    aioclient_mock.get(f"{BASE}/locations/{LOCATION_ID}/weather.json", side_effect=weather)
+    await _setup(hass, mock_entry)
+    assert hass.states.get("sensor.example_town_uv_index").state == STATE_UNAVAILABLE

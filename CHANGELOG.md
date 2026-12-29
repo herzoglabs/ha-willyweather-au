@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+* UV index and UV alert no longer show "Unknown" after dark. WillyWeather only lists UV for daylight hours, so once the sun is down they show 0 and Low.
+* Sensors for data your API key is not allowed to request (for example UV without the UV box ticked) now show "Unavailable" instead of "Unknown", so the two cases can be told apart.
+
 ## 0.1.6
 * Fixed: saving the options form failed with "Unknown error occurred" on a running integration. The integration reloaded itself on an options change and so did Home Assistant's options flow, and Home Assistant rejects that combination. Only Home Assistant's reload is used now. There is a test that saves options on a running entry.
 

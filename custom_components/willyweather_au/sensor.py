@@ -39,6 +39,7 @@ from .const import (
     DEFAULT_OPTIONAL,
     FORECAST_SENSOR_LABELS,
     FORECAST_SENSOR_REQUIRES,
+    OPTIONAL_FORECAST_TYPES,
 )
 from .coordinator import WillyWeatherConfigEntry, WillyWeatherCoordinator
 from .entity import WillyWeatherEntity
@@ -48,7 +49,9 @@ from .parsing import (
     day_entries,
     day_object,
     first_entry,
+    forecast_days,
     get_tz,
+    is_daytime,
     next_event,
     parse_local,
     peak_wind,
@@ -107,6 +110,28 @@ def _current(kind: str, field: str, transform: Callable[[Any], Any] | None = Non
         entry = current_entry(data, kind, _tz(data), now)
         value = entry.get(field) if entry else None
         return transform(value) if transform and value is not None else value
+
+    return get
+
+
+def _uv_now(field: str, night_value: Any, transform: Callable[[Any], Any] | None = None) -> Getter:
+    """Current UV reading from the forecast.
+
+    WillyWeather only lists UV for the hours the sun is up. Once the sun has
+    set there is nothing close to "now", and UV is then 0 by definition, so say
+    that instead of leaving the sensor unknown. This only applies when the key
+    does return UV data and the sun really is down.
+    """
+
+    def get(data: dict[str, Any], now: datetime) -> Any:
+        tz = _tz(data)
+        entry = current_entry(data, "uv", tz, now)
+        value = entry.get(field) if entry else None
+        if value is not None:
+            return transform(value) if transform else value
+        if forecast_days(data, "uv") and is_daytime(data, now, tz) is False:
+            return night_value
+        return None
 
     return get
 
@@ -361,7 +386,7 @@ FORECAST_SENSORS: tuple[WillyWeatherSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:weather-sunny-alert",
         option=CONF_INCLUDE_UV,
-        value_fn=_current("uv", "index"),
+        value_fn=_uv_now("index", 0),
     ),
     WillyWeatherSensorDescription(
         key="uv_alert",
@@ -369,7 +394,7 @@ FORECAST_SENSORS: tuple[WillyWeatherSensorDescription, ...] = (
         source="forecast",
         icon="mdi:weather-sunny-alert",
         option=CONF_INCLUDE_UV,
-        value_fn=_current("uv", "scale", _scale),
+        value_fn=_uv_now("scale", "Low", _scale),
     ),
     WillyWeatherSensorDescription(
         key="swell_height",
@@ -586,6 +611,15 @@ class WillyWeatherSensor(WillyWeatherEntity, SensorEntity):
         self.entity_description = description
 
     @property
+    def available(self) -> bool:
+        """Unavailable (not unknown) when the key may not request this data."""
+        option = self.entity_description.option
+        denied: set[str] = getattr(self.coordinator, "denied_types", set())
+        if option and OPTIONAL_FORECAST_TYPES.get(option) in denied:
+            return False
+        return super().available
+
+    @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data, dt_util.now())
 
@@ -604,11 +638,20 @@ class WillyWeatherForecastDaySensor(WillyWeatherEntity, SensorEntity):
         super().__init__(coordinator, entry, f"forecast_{key}_day_{day}")
         self._spec = spec
         self._day = day
+        self._requires = FORECAST_SENSOR_REQUIRES.get(key)
         self._attr_name = f"{FORECAST_SENSOR_LABELS[key]} day {day}"
         self._attr_device_class = spec.device_class
         self._attr_state_class = spec.state_class
         self._attr_native_unit_of_measurement = spec.unit
         self._attr_icon = spec.icon
+
+    @property
+    def available(self) -> bool:
+        """Unavailable (not unknown) when the key may not request this data."""
+        denied: set[str] = getattr(self.coordinator, "denied_types", set())
+        if self._requires and OPTIONAL_FORECAST_TYPES.get(self._requires) in denied:
+            return False
+        return super().available
 
     @property
     def native_value(self) -> Any:

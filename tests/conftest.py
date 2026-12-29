@@ -131,6 +131,18 @@ def forecast_payload() -> dict[str, Any]:
                     for d in days
                 ]
             },
+            "uv": {
+                "days": [
+                    _day(
+                        d,
+                        [
+                            {"dateTime": stamp(d, f"{h:02d}:00"), "index": 6, "scale": "high"}
+                            for h in range(7, 20)  # the API lists UV for daylight hours only
+                        ],
+                    )
+                    for d in days
+                ]
+            },
             "moonphases": {
                 "days": [
                     _day(
